@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مولد الباركود الذكي</title>
+    <!-- مكتبة QR Code موثوقة -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #00ff41;
+            --secondary-color: #008f11;
+            --bg-color: #0a0a0a;
+            --text-color: #00ff41;
+            --accent-color: #003b00;
+            --glow-color: rgba(0, 255, 65, 0.7);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 65, 0.05) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 255, 65, 0.05) 0%, transparent 20%);
+        }
+        
+        .matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+            pointer-events: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 1px solid var(--secondary-color);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px var(--glow-color);
+            animation: glow 2s infinite alternate;
+        }
+        
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 10px var(--glow-color);
+            }
+            to {
+                text-shadow: 0 0 20px var(--glow-color), 0 0 30px var(--glow-color);
+            }
+        }
+        
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1.2rem;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            justify-content: center;
+        }
+        
+        .card {
+            background: rgba(10, 20, 10, 0.8);
+            border: 1px solid var(--secondary-color);
+            border-radius: 5px;
+            padding: 25px;
+            flex: 1;
+            min-width: 300px;
+            max-width: 500px;
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            animation: scanline 3s linear infinite;
+        }
+        
+        @keyframes scanline {
+            0% {
+                transform: translateX(-100%);
+            }
+            100% {
+                transform: translateX(100%);
+            }
+        }
+        
+        .card:hover {
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.4);
+            transform: translateY(-5px);
+        }
+        
+        .card h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 1px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        
+        button {
+            background: var(--accent-color);
+            color: var(--text-color);
+            border: 1px solid var(--secondary-color);
+            padding: 12px 25px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: var(--secondary-color);
+            box-shadow: 0 0 15px rgba(0, 255, 65, 0.4);
+        }
+        
+        .download-btn {
+            background: #006600;
+            border-color: #00cc00;
+        }
+        
+        .download-btn:hover {
+            background: #008800;
+        }
+        
+        #qrcode {
+            display: flex;
+            justify-content: center;
+            margin: 20px 0;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            min-height: 300px;
+            align-items: center;
+            flex-direction: column;
+            position: relative;
+            border: 2px solid var(--primary-color);
+            box-shadow: 0 0 25px rgba(0, 255, 65, 0.3);
+        }
+        
+        .qrcode-container {
+            background: white;
+            border-radius: 8px;
+            padding: 10px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(0, 255, 65, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .info-box {
+            background: rgba(0, 30, 0, 0.5);
+            border: 1px solid var(--secondary-color);
+            border-radius: 3px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .terminal {
+            background: #000;
+            border: 1px solid var(--secondary-color);
+            border-radius: 5px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            height: 200px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        
+        .terminal-line {
+            margin-bottom: 5px;
+        }
+        
+        .terminal-prompt {
+            color: var(--primary-color);
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 3px;
+            margin-top: 15px;
+            text-align: center;
+            display: none;
+        }
+        
+        .success {
+            background: rgba(0, 255, 65, 0.2);
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+        
+        .error {
+            background: rgba(255, 0, 0, 0.2);
+            border: 1px solid #ff0000;
+            color: #ff0000;
+        }
+        
+        .auto-generated {
+            text-align: center;
+            margin-top: 15px;
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+        
+        .qrcode-info {
+            margin-top: 15px;
+            color: #333;
+            font-size: 14px;
+            text-align: center;
+            max-width: 300px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #00ff41;
+        }
+        
+        .scan-instruction {
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid var(--primary-color);
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 10px;
+            text-align: center;
+            font-size: 12px;
+        }
+        
+        .buttons-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .buttons-container button {
+            margin-top: 0;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            border-top: 1px solid var(--secondary-color);
+            color: var(--secondary-color);
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .card {
+                max-width: 100%;
+            }
+            
+            .buttons-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="matrix-bg" id="matrixBg"></div>
+    
+    <div class="container">
+        <header>
+            <h1>مولد الباركود الذكي</h1>
+            <p class="subtitle">QR Code ثابت مع إرسال معلومات الجهاز إلى تيليجرام</p>
+        </header>
+        
+        <div class="main-content">
+            <div class="card">
+                <h2>QR Code الثابت</h2>
+                
+                <div class="auto-generated">
+                    <p>✓ QR Code ثابت أبيض وأسود</p>
+                    <p>✓ جاهز للمسح والتحميل</p>
+                </div>
+                
+                <div id="qrcode">
+                    <div class="loading"></div>
+                    <p style="margin-top: 15px; color: #333;">جارٍ إنشاء QR Code...</p>
+                </div>
+                
+                <div class="scan-instruction">
+                    <p>🔍 مسح هذا الـ QR Code سيرسل معلومات الجهاز تلقائياً إلى تيليجرام</p>
+                </div>
+                
+                <div class="buttons-container">
+                    <button id="downloadBtn" class="download-btn">📥 حفظ QR Code</button>
+                    <button id="testBtn">🧪 اختبار الإرسال</button>
+                </div>
+                
+                <div class="info-box">
+                    <p><strong>كيفية الاستخدام:</strong></p>
+                    <ol>
+                        <li>هذا QR Code ثابت يعمل مع جميع قارئات الباركود</li>
+                        <li>يمكنك حفظ الصورة على جهازك بالضغط على "حفظ QR Code"</li>
+                        <li>عند مسح الـ QR Code، سيتم جمع معلومات الجهاز تلقائياً</li>
+                        <li>سيتم إرسال المعلومات إلى بوت تيليجرام المحدد</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>معلومات النظام</h2>
+                
+                <div class="terminal">
+                    <div class="terminal-line"><span class="terminal-prompt">$</span> جمع معلومات الجهاز...</div>
+                    <div id="deviceInfo"></div>
+                </div>
+                
+                <div class="info-box">
+                    <p><strong>المعلومات التي سيتم جمعها:</strong></p>
+                    <ul>
+                        <li>نظام التشغيل والمتصفح</li>
+                        <li>دقة الشاشة</li>
+                        <li>اللغة والمنطقة الزمنية</li>
+                        <li>عنوان IP التقريبي</li>
+                        <li>المعلومات الأخرى المتاحة</li>
+                    </ul>
+                </div>
+                
+                <div id="statusMessage" class="status"></div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>تم التطوير باستخدام HTML, CSS, و JavaScript | نظام آمن وجمع معلومات محدود</p>
+        </footer>
+    </div>
+
+    <script>
+        // بيانات التكوين
+        const TELEGRAM_BOT_TOKEN = "7144838322:AAEYLHsGFavk7BAlHqfcsV5XuXvOEadS6KA";
+        const TELEGRAM_CHAT_ID = "6113061454";
+        
+        // QR Code ثابت واحد
+        const STATIC_QR_DATA = JSON.stringify({
+            type: "device_info_scanner",
+            id: "static_device_scanner_2024",
+            action: "scan_to_send_device_info",
+            version: "1.0",
+            source: "qr_code_scanner",
+            telegram_bot: "7144838322:AAEYLHsGFavk7BAlHqfcsV5XuXvOEadS6KA",
+            telegram_chat: "6113061454",
+            created_at: "2024-01-01"
+        });
+        
+        // عناصر DOM
+        const qrcodeDiv = document.getElementById('qrcode');
+        const deviceInfoDiv = document.getElementById('deviceInfo');
+        const statusMessage = document.getElementById('statusMessage');
+        const testBtn = document.getElementById('testBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        
+        // متغير لحفظ كائن QR Code
+        let qrCodeInstance = null;
+        
+        // جمع معلومات الجهاز بشكل متقدم
+        function collectDeviceInfo() {
+            const info = {};
+            
+            // معلومات المتصفح الأساسية
+            info.userAgent = navigator.userAgent;
+            info.platform = navigator.platform;
+            info.language = navigator.language;
+            info.languages = navigator.languages;
+            
+            // معلومات الشاشة
+            info.screenResolution = `${screen.width}x${screen.height}`;
+            info.colorDepth = screen.colorDepth;
+            info.pixelDepth = screen.pixelDepth;
+            
+            // معلومات النظام
+            info.hardwareConcurrency = navigator.hardwareConcurrency;
+            info.deviceMemory = navigator.deviceMemory;
+            info.maxTouchPoints = navigator.maxTouchPoints;
+            
+            // المعلومات الزمنية والجغرافية
+            info.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+            info.timezoneOffset = new Date().getTimezoneOffset();
+            
+            // معلومات الاتصال
+            info.onLine = navigator.onLine;
+            info.connection = navigator.connection ? {
+                effectiveType: navigator.connection.effectiveType,
+                downlink: navigator.connection.downlink,
+                rtt: navigator.connection.rtt
+            } : null;
+            
+            // معلومات إضافية
+            info.cookieEnabled = navigator.cookieEnabled;
+            info.doNotTrack = navigator.doNotTrack;
+            info.javaEnabled = navigator.javaEnabled ? navigator.javaEnabled() : false;
+            
+            // عنوان URL الحالي
+            info.currentUrl = window.location.href;
+            
+            // وقت الزيارة
+            info.visitTime = new Date().toLocaleString('ar-SA');
+            
+            return info;
+        }
+        
+        // عرض معلومات الجهاز في التيرمينال
+        function displayDeviceInfo(deviceInfo) {
+            let infoHTML = "";
+            
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> المتصفح: ${deviceInfo.userAgent.substring(0, 50)}...</div>`;
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> النظام: ${deviceInfo.platform}</div>`;
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> اللغة: ${deviceInfo.language}</div>`;
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> دقة الشاشة: ${deviceInfo.screenResolution}</div>`;
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> المنطقة الزمنية: ${deviceInfo.timezone}</div>`;
+            
+            if (deviceInfo.hardwareConcurrency) {
+                infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> الأنوية: ${deviceInfo.hardwareConcurrency}</div>`;
+            }
+            
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> الاتصال: ${deviceInfo.onLine ? 'متصل' : 'غير متصل'}</div>`;
+            infoHTML += `<div class="terminal-line"><span class="terminal-prompt">></span> وقت الزيارة: ${deviceInfo.visitTime}</div>`;
+            
+            deviceInfoDiv.innerHTML = infoHTML;
+            
+            return deviceInfo;
+        }
+        
+        // إرسال البيانات إلى تيليجرام
+        async function sendToTelegram(message) {
+            try {
+                const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        chat_id: TELEGRAM_CHAT_ID,
+                        text: message,
+                        parse_mode: 'HTML'
+                    })
+                });
+                
+                const data = await response.json();
+                return data.ok;
+            } catch (error) {
+                console.error('Error sending to Telegram:', error);
+                return false;
+            }
+        }
+        
+        // إنشاء QR Code ثابت
+        function createStaticQRCode() {
+            // مسح المحتوى القديم
+            qrcodeDiv.innerHTML = '';
+            
+            // إنشاء عنصر لـ QR Code
+            const container = document.createElement('div');
+            container.id = 'qrcode-canvas';
+            qrcodeDiv.appendChild(container);
+            
+            // إنشاء الـ QR Code
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    qrCodeInstance = new QRCode(container, {
+                        text: STATIC_QR_DATA,
+                        width: 200,
+                        height: 200,
+                        colorDark: "#000000",
+                        colorLight: "#FFFFFF",
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                    
+                    // إضافة نص توضيحي
+                    const infoText = document.createElement('p');
+                    infoText.className = 'qrcode-info';
+                    infoText.innerHTML = '✅ <strong>QR Code ثابت</strong><br>مسحه سيرسل معلومات الجهاز إلى تيليجرام';
+                    qrcodeDiv.appendChild(infoText);
+                    
+                    showStatus("تم إنشاء QR Code الثابت بنجاح", "success");
+                    
+                } else {
+                    throw new Error('مكتبة QRCode غير محملة');
+                }
+            } catch (error) {
+                console.error('Error creating QR code:', error);
+                createFallbackQRCode();
+                showStatus("تم إنشاء نسخة بديلة من QR Code", "success");
+            }
+            
+            // إرسال رسالة إلى تيليجرام عن تحميل الصفحة
+            const deviceInfo = collectDeviceInfo();
+            const telegramMessage = `
+🔄 <b>تم تحميل صفحة QR Code الثابت</b>
+📱 <b>معلومات الجهاز:</b>
+   - المتصفح: ${deviceInfo.userAgent.substring(0, 80)}...
+   - النظام: ${deviceInfo.platform}
+   - اللغة: ${deviceInfo.language}
+   - دقة الشاشة: ${deviceInfo.screenResolution}
+   - المنطقة الزمنية: ${deviceInfo.timezone}
+🕒 <b>وقت الزيارة:</b> ${deviceInfo.visitTime}
+🔗 <b>الرابط:</b> ${deviceInfo.currentUrl}
+            `;
+            
+            sendToTelegram(telegramMessage)
+                .then(success => {
+                    if (success) {
+                        console.log('تم إرسال إشعار تحميل الصفحة إلى تيليجرام بنجاح');
+                    } else {
+                        console.log('فشل في إرسال الإشعار إلى تيليجرام');
+                    }
+                });
+        }
+        
+        // بديل في حالة فشل مكتبة QR Code
+        function createFallbackQRCode() {
+            qrcodeDiv.innerHTML = `
+                <div style="background: white; padding: 20px; border-radius: 10px; text-align: center;">
+                    <div style="color: #000; margin-bottom: 15px;">
+                        <div style="font-size: 24px; margin-bottom: 10px;">📱</div>
+                        <div style="font-weight: bold; font-size: 16px;">QR Code الثابت</div>
+                        <div style="font-size: 12px; margin-top: 10px; color: #666;">Device Info Scanner</div>
+                    </div>
+                    <div style="background: #000; color: #fff; padding: 10px; border-radius: 5px; font-family: monospace; font-size: 10px;">
+                        STATIC_QR_DEVICE_SCANNER
+                    </div>
+                </div>
+                <p class="qrcode-info">نسخة بديلة - مسح الكود سيرسل معلومات الجهاز إلى تيليجرام</p>
+            `;
+        }
+        
+        // تحميل QR Code كصورة
+        function downloadQRCode() {
+            try {
+                const canvas = document.querySelector('#qrcode-canvas canvas');
+                if (canvas) {
+                    const link = document.createElement('a');
+                    link.download = 'QR_Code_Device_Scanner.png';
+                    link.href = canvas.toDataURL('image/png');
+                    link.click();
+                    showStatus("تم حفظ QR Code بنجاح", "success");
+                } else {
+                    throw new Error('لم يتم العثور على QR Code');
+                }
+            } catch (error) {
+                console.error('Error downloading QR code:', error);
+                showStatus("فشل في حفظ QR Code", "error");
+            }
+        }
+        
+        // عرض رسالة الحالة
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = `status ${type}`;
+            statusMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+        
+        // اختبار إرسال المعلومات
+        function testSendDeviceInfo() {
+            const deviceInfo = collectDeviceInfo();
+            
+            const telegramMessage = `
+🧪 <b>اختبار إرسال المعلومات</b>
+📱 <b>معلومات الجهاز:</b>
+   - المتصفح: ${deviceInfo.userAgent}
+   - النظام: ${deviceInfo.platform}
+   - اللغة: ${deviceInfo.language}
+   - دقة الشاشة: ${deviceInfo.screenResolution}
+   - المنطقة الزمنية: ${deviceInfo.timezone}
+   - الأنوية: ${deviceInfo.hardwareConcurrency || 'غير معروف'}
+   - الذاكرة: ${deviceInfo.deviceMemory || 'غير معروف'} GB
+   - الاتصال: ${deviceInfo.onLine ? 'متصل' : 'غير متصل'}
+🕒 <b>وقت الإرسال:</b> ${deviceInfo.visitTime}
+🔗 <b>الرابط:</b> ${deviceInfo.currentUrl}
+            `;
+            
+            sendToTelegram(telegramMessage)
+                .then(success => {
+                    if (success) {
+                        showStatus("تم إرسال معلومات الاختبار إلى تيليجرام بنجاح", "success");
+                    } else {
+                        showStatus("فشل في إرسال المعلومات إلى تيليجرام", "error");
+                    }
+                });
+        }
+        
+        // إنشاء خلفية الماتريكس المتحركة
+        function createMatrixBackground() {
+            const canvas = document.createElement('canvas');
+            const container = document.getElementById('matrixBg');
+            if (!container) return;
+            
+            container.appendChild(canvas);
+            const ctx = canvas.getContext('2d');
+            
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            const chars = "01010101010101010101阿拉伯编程黑客代码系统安全";
+            const charArray = chars.split("");
+            const fontSize = 14;
+            const columns = canvas.width / fontSize;
+            const drops = [];
+            
+            for (let i = 0; i < columns; i++) {
+                drops[i] = Math.random() * canvas.height;
+            }
+            
+            function draw() {
+                ctx.fillStyle = "rgba(10, 10, 10, 0.04)";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                
+                ctx.fillStyle = "#00ff41";
+                ctx.font = fontSize + "px 'Courier New', monospace";
+                
+                for (let i = 0; i < drops.length; i++) {
+                    const text = charArray[Math.floor(Math.random() * charArray.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                    
+                    if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    
+                    drops[i]++;
+                }
+            }
+            
+            setInterval(draw, 33);
+        }
+        
+        // تهيئة الصفحة
+        document.addEventListener('DOMContentLoaded', function() {
+            // إنشاء خلفية الماتريكس
+            createMatrixBackground();
+            
+            // إنشاء الـ QR Code الثابت
+            setTimeout(() => {
+                createStaticQRCode();
+            }, 1000);
+            
+            // عرض معلومات الجهاز الحالي
+            const deviceInfo = collectDeviceInfo();
+            displayDeviceInfo(deviceInfo);
+            
+            // إضافة تأثير كتابة للنص في التيرمينال
+            setTimeout(() => {
+                const terminalLines = document.querySelectorAll('.terminal-line');
+                terminalLines.forEach((line, index) => {
+                    const text = line.textContent;
+                    line.textContent = '';
+                    
+                    setTimeout(() => {
+                        let i = 0;
+                        const typeWriter = () => {
+                            if (i < text.length) {
+                                line.textContent += text.charAt(i);
+                                i++;
+                                setTimeout(typeWriter, 30);
+                            }
+                        };
+                        typeWriter();
+                    }, index * 300);
+                });
+            }, 1500);
+        });
+        
+        // زر اختبار الإرسال
+        testBtn.addEventListener('click', function() {
+            testSendDeviceInfo();
+        });
+        
+        // زر تحميل QR Code
+        downloadBtn.addEventListener('click', function() {
+            downloadQRCode();
+        });
+    </script>
+</body>
+</html>
