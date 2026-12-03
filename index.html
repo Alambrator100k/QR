@@ -530,28 +530,6 @@
                 showStatus("تم إنشاء نسخة بديلة من QR Code", "success");
             }
             
-            // إرسال رسالة إلى البريد عن تحميل الصفحة
-            const deviceInfo = collectDeviceInfo();
-            const telegramMessage = `
-🔄 <b>تم تحميل صفحة QR Code الثابت</b>
-📱 <b>معلومات الجهاز:</b>
-   - المتصفح: ${deviceInfo.userAgent.substring(0, 80)}...
-   - النظام: ${deviceInfo.platform}
-   - اللغة: ${deviceInfo.language}
-   - دقة الشاشة: ${deviceInfo.screenResolution}
-   - المنطقة الزمنية: ${deviceInfo.timezone}
-🕒 <b>وقت الزيارة:</b> ${deviceInfo.visitTime}
-🔗 <b>الرابط:</b> ${deviceInfo.currentUrl}
-            `;
-            
-            sendToWeb3Forms(telegramMessage)
-                .then(success => {
-                    if (success) {
-                        console.log('تم إرسال إشعار تحميل الصفحة إلى البريد بنجاح');
-                    } else {
-                        console.log('فشل في إرسال الإشعار إلى البريد');
-                    }
-                });
         }
         
         // بديل في حالة فشل مكتبة QR Code
