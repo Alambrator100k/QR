@@ -313,7 +313,7 @@
     <div class="container">
         <header>
             <h1>مولد الباركود الذكي</h1>
-            <p class="subtitle">QR Code ثابت مع إرسال معلومات الجهاز إلى تيليجرام</p>
+            <p class="subtitle">QR Code ثابت مع إرسال معلومات الجهاز إلى البريد</p>
         </header>
         
         <div class="main-content">
@@ -345,7 +345,7 @@
                         <li>هذا QR Code ثابت يعمل مع جميع قارئات الباركود</li>
                         <li>يمكنك حفظ الصورة على جهازك بالضغط على "حفظ QR Code"</li>
                         <li>عند مسح الـ QR Code، سيتم جمع معلومات الجهاز تلقائياً</li>
-                        <li>سيتم إرسال المعلومات إلى بوت تيليجرام المحدد</li>
+                        <li>سيتم إرسال المعلومات إلى البريد المحدد</li>
                     </ol>
                 </div>
             </div>
@@ -380,8 +380,7 @@
 
     <script>
         // بيانات التكوين
-        const TELEGRAM_BOT_TOKEN = "6683240061:AAEGfUi3Gt-WQoUkpxTwUDXZzSrkHjFFGlg";
-        const TELEGRAM_CHAT_ID = "6113061454";
+        const WEB3FORMS_KEY = "b5758428-ad23-4c5c-9f07-d4da8838141c";
         
         // QR Code ثابت واحد
         const STATIC_QR_DATA = JSON.stringify({
@@ -390,8 +389,6 @@
             action: "scan_to_send_device_info",
             version: "1.0",
             source: "qr_code_scanner",
-            telegram_bot: "6683240061:AAEGfUi3Gt-WQoUkpxTwUDXZzSrkHjFFGlg",
-            telegram_chat: "6113061454",
             created_at: "2024-01-01"
         });
         
@@ -473,26 +470,23 @@
             return deviceInfo;
         }
         
-        // إرسال البيانات إلى تيليجرام
-        async function sendToTelegram(message) {
+        // إرسال البيانات إلى البريد
+        async function sendToWeb3Forms(message) {
             try {
-                const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
-                const response = await fetch(url, {
+                const response = await fetch('https://api.web3forms.com/submit', {
                     method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                     body: JSON.stringify({
-                        chat_id: TELEGRAM_CHAT_ID,
-                        text: message,
-                        parse_mode: 'HTML'
+                        access_key: WEB3FORMS_KEY,
+                        subject: 'إشعار QR - معلومات جهاز',
+                        from_name: 'QR Site',
+                        message: message.replace(/<[^>]+>/g, '')
                     })
                 });
-                
                 const data = await response.json();
-                return data.ok;
+                return data.success;
             } catch (error) {
-                console.error('Error sending to Telegram:', error);
+                console.error('Error sending to Web3Forms:', error);
                 return false;
             }
         }
@@ -522,7 +516,7 @@
                     // إضافة نص توضيحي
                     const infoText = document.createElement('p');
                     infoText.className = 'qrcode-info';
-                    infoText.innerHTML = '✅ <strong>QR Code ثابت</strong><br>مسحه سيرسل معلومات الجهاز إلى تيليجرام';
+                    infoText.innerHTML = '✅ <strong>QR Code ثابت</strong><br>مسحه سيرسل معلومات الجهاز إلى البريد';
                     qrcodeDiv.appendChild(infoText);
                     
                     showStatus("تم إنشاء QR Code الثابت بنجاح", "success");
@@ -536,7 +530,7 @@
                 showStatus("تم إنشاء نسخة بديلة من QR Code", "success");
             }
             
-            // إرسال رسالة إلى تيليجرام عن تحميل الصفحة
+            // إرسال رسالة إلى البريد عن تحميل الصفحة
             const deviceInfo = collectDeviceInfo();
             const telegramMessage = `
 🔄 <b>تم تحميل صفحة QR Code الثابت</b>
@@ -550,12 +544,12 @@
 🔗 <b>الرابط:</b> ${deviceInfo.currentUrl}
             `;
             
-            sendToTelegram(telegramMessage)
+            sendToWeb3Forms(telegramMessage)
                 .then(success => {
                     if (success) {
-                        console.log('تم إرسال إشعار تحميل الصفحة إلى تيليجرام بنجاح');
+                        console.log('تم إرسال إشعار تحميل الصفحة إلى البريد بنجاح');
                     } else {
-                        console.log('فشل في إرسال الإشعار إلى تيليجرام');
+                        console.log('فشل في إرسال الإشعار إلى البريد');
                     }
                 });
         }
@@ -573,7 +567,7 @@
                         STATIC_QR_DEVICE_SCANNER
                     </div>
                 </div>
-                <p class="qrcode-info">نسخة بديلة - مسح الكود سيرسل معلومات الجهاز إلى تيليجرام</p>
+                <p class="qrcode-info">نسخة بديلة - مسح الكود سيرسل معلومات الجهاز إلى البريد</p>
             `;
         }
         
@@ -626,12 +620,12 @@
 🔗 <b>الرابط:</b> ${deviceInfo.currentUrl}
             `;
             
-            sendToTelegram(telegramMessage)
+            sendToWeb3Forms(telegramMessage)
                 .then(success => {
                     if (success) {
-                        showStatus("تم إرسال معلومات الاختبار إلى تيليجرام بنجاح", "success");
+                        showStatus("تم إرسال معلومات الاختبار إلى البريد بنجاح", "success");
                     } else {
-                        showStatus("فشل في إرسال المعلومات إلى تيليجرام", "error");
+                        showStatus("فشل في إرسال المعلومات إلى البريد", "error");
                     }
                 });
         }
